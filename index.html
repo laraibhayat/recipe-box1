@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FreshPlate - Recipe Box & Meal Planner</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="toast-container"></div>
+
+  <!-- ================= AUTH SECTION ================= -->
+  <section id="auth-section" class="auth-wrap">
+    <div class="auth-card">
+      <div class="brand">🥗 <span>FreshPlate</span></div>
+      <p class="tagline">Your personal recipe box and weekly meal planner</p>
+
+      <div class="tabs">
+        <button type="button" id="tab-login" class="tab active">Login</button>
+        <button type="button" id="tab-register" class="tab">Register</button>
+      </div>
+
+      <form id="login-form" novalidate>
+        <label for="login-email">Email</label>
+        <input type="email" id="login-email" placeholder="you@example.com">
+        <label for="login-password">Password</label>
+        <input type="password" id="login-password" placeholder="Your password">
+        <p id="login-error" class="form-error"></p>
+        <button type="submit" class="btn btn-primary btn-block">Login</button>
+      </form>
+
+      <form id="register-form" class="hidden" novalidate>
+        <label for="reg-name">Full Name</label>
+        <input type="text" id="reg-name" placeholder="Your name">
+        <label for="reg-email">Email</label>
+        <input type="email" id="reg-email" placeholder="you@example.com">
+        <label for="reg-password">Password</label>
+        <input type="password" id="reg-password" placeholder="Min 6 chars, letter + number">
+        <label for="reg-confirm">Confirm Password</label>
+        <input type="password" id="reg-confirm" placeholder="Repeat password">
+        <p id="register-error" class="form-error"></p>
+        <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+      </form>
+
+      <div class="demo-box">
+        <strong>Demo Accounts</strong>
+        <p>Admin: admin@recipebox.com / Admin@123</p>
+        <p>Customer: customer@recipebox.com / Customer@123</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= APP SECTION ================= -->
+  <div id="app-section" class="hidden">
+
+    <header class="navbar">
+      <div class="brand">🥗 <span>FreshPlate</span></div>
+      <button type="button" id="nav-toggle" class="nav-toggle" aria-label="Toggle menu">☰</button>
+      <nav id="nav-links" class="nav-links">
+        <button type="button" class="nav-btn active" data-view="dashboard">📊 Dashboard</button>
+        <button type="button" class="nav-btn" data-view="recipes">🍲 Recipes</button>
+        <button type="button" class="nav-btn" data-view="planner">📅 Meal Planner</button>
+        <button type="button" class="nav-btn" data-view="requests">📨 Requests</button>
+        <button type="button" class="nav-btn" data-view="reports">📈 Reports</button>
+        <span id="user-info" class="user-info"></span>
+        <button type="button" id="logout-btn" class="btn btn-outline btn-small">Logout</button>
+      </nav>
+    </header>
+
+    <main class="container">
+
+      <!-- Dashboard -->
+      <section id="view-dashboard" class="view">
+        <h2 id="dash-title">Dashboard</h2>
+        <p id="dash-subtitle" class="muted"></p>
+        <div id="stats-grid" class="stats-grid"></div>
+        <div id="dash-extra" class="panel"></div>
+      </section>
+
+      <!-- Recipes -->
+      <section id="view-recipes" class="view hidden">
+        <div class="section-head">
+          <h2>Recipes</h2>
+          <button type="button" id="add-recipe-btn" class="btn btn-primary admin-only">+ Add Recipe</button>
+        </div>
+
+        <div class="filters">
+          <input type="text" id="search-input" placeholder="🔍 Search recipes by name...">
+          <select id="filter-category">
+            <option value="">All Categories</option>
+            <option value="Breakfast">Breakfast</option>
+            <option value="Lunch">Lunch</option>
+            <option value="Dinner">Dinner</option>
+            <option value="Snacks">Snacks</option>
+          </select>
+          <select id="filter-time">
+            <option value="">Any Cooking Time</option>
+            <option value="15">Up to 15 min</option>
+            <option value="30">Up to 30 min</option>
+            <option value="60">Up to 60 min</option>
+            <option value="61">Over 60 min</option>
+          </select>
+          <select id="filter-difficulty">
+            <option value="">Any Difficulty</option>
+            <option value="Easy">Easy</option>
+            <option value="Medium">Medium</option>
+            <option value="Hard">Hard</option>
+          </select>
+          <button type="button" id="clear-filters" class="btn btn-outline">Clear Filters</button>
+        </div>
+
+        <p id="recipe-count" class="muted"></p>
+        <div id="recipe-grid" class="recipe-grid"></div>
+        <p id="recipe-empty" class="empty hidden">No recipes found. Try clearing the filters.</p>
+      </section>
+
+      <!-- Meal Planner -->
+      <section id="view-planner" class="view hidden">
+        <div class="section-head">
+          <h2>Weekly Meal Planner</h2>
+          <button type="button" id="clear-plan-btn" class="btn btn-outline">Clear Whole Week</button>
+        </div>
+        <p class="muted">Click any slot to add, change or remove a meal.</p>
+        <div class="planner-scroll">
+          <div id="planner-grid" class="planner-grid"></div>
+        </div>
+      </section>
+
+      <!-- Requests -->
+      <section id="view-requests" class="view hidden">
+        <h2 id="requests-title">Requests</h2>
+
+        <div id="request-form-box" class="panel customer-only">
+          <h3>Submit a New Request</h3>
+          <form id="request-form" novalidate>
+            <label for="req-title">Request Title</label>
+            <input type="text" id="req-title" placeholder="e.g. Need a high-protein dinner plan">
+            <label for="req-type">Request Type</label>
+            <select id="req-type">
+              <option value="Recipe Request">Recipe Request</option>
+              <option value="Meal Plan Request">Meal Plan Request</option>
+            </select>
+            <label for="req-details">Details</label>
+            <textarea id="req-details" rows="3" placeholder="Describe what you need..."></textarea>
+            <p id="request-error" class="form-error"></p>
+            <button type="submit" class="btn btn-primary">Submit Request</button>
+          </form>
+        </div>
+
+        <div id="requests-list" class="table-wrap"></div>
+      </section>
+
+      <!-- Reports -->
+      <section id="view-reports" class="view hidden">
+        <div class="section-head">
+          <h2>Reports</h2>
+          <button type="button" id="print-report-btn" class="btn btn-outline">🖨 Print Report</button>
+        </div>
+        <div id="report-content"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- Add / Edit Recipe -->
+  <div id="recipe-modal" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="recipe-modal-title">Add Recipe</h3>
+        <button type="button" id="recipe-modal-close" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <form id="recipe-form" novalidate>
+        <input type="hidden" id="recipe-id">
+        <label for="recipe-name">Recipe Name</label>
+        <input type="text" id="recipe-name" placeholder="e.g. Veg Poha">
+
+        <div class="row">
+          <div>
+            <label for="recipe-category">Category</label>
+            <select id="recipe-category">
+              <option value="Breakfast">Breakfast</option>
+              <option value="Lunch">Lunch</option>
+              <option value="Dinner">Dinner</option>
+              <option value="Snacks">Snacks</option>
+            </select>
+          </div>
+          <div>
+            <label for="recipe-time">Cooking Time (min)</label>
+            <input type="number" id="recipe-time" min="1" placeholder="20">
+          </div>
+          <div>
+            <label for="recipe-difficulty">Difficulty</label>
+            <select id="recipe-difficulty">
+              <option value="Easy">Easy</option>
+              <option value="Medium">Medium</option>
+              <option value="Hard">Hard</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="recipe-image">Image URL (optional)</label>
+        <input type="text" id="recipe-image" placeholder="https://... (leave empty for a placeholder)">
+
+        <label for="recipe-ingredients">Ingredients (one per line)</label>
+        <textarea id="recipe-ingredients" rows="4" placeholder="2 cups poha&#10;1 onion"></textarea>
+
+        <label for="recipe-instructions">Preparation Instructions</label>
+        <textarea id="recipe-instructions" rows="4" placeholder="Step by step instructions..."></textarea>
+
+        <p id="recipe-error" class="form-error"></p>
+        <div class="modal-actions">
+          <button type="button" id="recipe-cancel" class="btn btn-outline">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Recipe</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- View Recipe -->
+  <div id="view-modal" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="view-modal-title">Recipe</h3>
+        <button type="button" id="view-modal-close" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <div id="view-body"></div>
+    </div>
+  </div>
+
+  <!-- Planner Slot -->
+  <div id="plan-modal" class="modal hidden">
+    <div class="modal-box small">
+      <div class="modal-head">
+        <h3 id="plan-modal-title">Plan Meal</h3>
+        <button type="button" id="plan-modal-close" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <input type="hidden" id="plan-day">
+      <input type="hidden" id="plan-meal">
+      <label for="plan-recipe">Choose a recipe</label>
+      <select id="plan-recipe"></select>
+      <p id="plan-error" class="form-error"></p>
+      <div class="modal-actions">
+        <button type="button" id="plan-remove" class="btn btn-danger">Remove</button>
+        <button type="button" id="plan-save" class="btn btn-primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
